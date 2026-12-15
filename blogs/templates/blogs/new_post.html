@@ -1,0 +1,32 @@
+
+{% extends 'blogs/base.html' %}
+
+{% block title %}New Post | My Django Blog{% endblock %}
+
+{% block content %}
+
+<div class="post">
+
+    <h2>Create a New Blog Post</h2>
+
+    <form action="{% url 'blogs:new_post' %}" method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_div }}
+
+        <button type="submit" class="submit-button">
+            Publish Post
+        </button>
+
+    </form>
+
+    <p>
+        <a href="{% url 'blogs:index' %}">
+            Cancel and return home
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends 'blogs/base.html' %}
+
+{% block title %}{{ list_title }} | My Django Blog{% endblock %}
+
+{% block content %}
+
+<style>
+.user-list-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.list-header {
+    margin-bottom: 30px;
+}
+
+.list-header h2 {
+    color: #2d3e55;
+    font-size: 30px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #718096;
+    text-decoration: none;
+}
+
+.user-card {
+    background: white;
+    border: 1px solid #e8edf2;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.user-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #e8edf2;
+    color: #526d8c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    overflow: hidden;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-name {
+    color: #2d3e55;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.user-date {
+    color: #8995a3;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.follow-button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    background: #2d3e55;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.follow-button:hover {
+    background: #405773;
+}
+
+.unfollow-button {
+    background: #edf0f4;
+    color: #526171;
+}
+
+.empty-message {
+    background: white;
+    padding: 45px 25px;
+    border-radius: 14px;
+    text-align: center;
+    color: #8995a3;
+}
+
+@media(max-width: 600px) {
+    .user-card {
+        padding: 18px;
+    }
+}
+</style>
+
+<div class="user-list-container">
+
+    <a href="{% url 'profiles:profile' %}" class="back-link">
+        ← Back to My Profile
+    </a>
+
+    <div class="list-header">
+        <h2>{{ list_title }}</h2>
+        <p style="color:#8995a3;">
+            {{ people|length }} users
+        </p>
+    </div>
+
+    {% for person in people %}
+
+        <div class="user-card">
+
+            <div class="user-info">
+
+                <div class="user-avatar">
+                    {{ person.username|first|upper }}
+                </div>
+
+                <div>
+                    <div class="user-name">
+                        {{ person.username }}
+                    </div>
+
+                    <div class="user-date">
+                        Member since:
+                        {{ person.date_joined|date:"Y-m-d" }}
+                    </div>
+                </div>
+
+            </div>
+
+            {% if person.id != request.user.id %}
+
+                <form method="POST"
+                      action="{% url 'follows:toggle_follow' person.username %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="next"
+                           value="{{ request.get_full_path }}">
+
+                    {% if person.id in following_user_ids %}
+
+                        <button type="submit"
+                                class="follow-button unfollow-button">
+                            Following
+                        </button>
+
+                    {% else %}
+
+                        <button type="submit"
+                                class="follow-button">
+                            + Follow
+                        </button>
+
+                    {% endif %}
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-message">
+            <h3>No users found</h3>
+            <p>There are no users in this list yet.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

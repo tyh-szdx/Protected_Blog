@@ -1,0 +1,92 @@
+
+{% extends 'blogs/base.html' %}
+
+{% block title %}Edit Profile | My Django Blog{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Edit Your Profile</h2>
+
+    <p class="form-description">
+        Update your personal information and profile picture.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="errorlist">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% if form.instance.avatar %}
+            <div style="margin-bottom: 24px;">
+                <label>Current Profile Picture</label>
+
+                <img
+                    src="{{ form.instance.avatar.url }}"
+                    alt="Current avatar"
+                    style="
+                        width: 120px;
+                        height: 120px;
+                        object-fit: cover;
+                        border-radius: 50%;
+                        border: 3px solid #e7ebf0;
+                    "
+                >
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+
+            <div style="margin-bottom: 22px;">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="helptext">
+                        {{ field.help_text }}
+                    </small>
+                {% endif %}
+
+                {% if field.errors %}
+                    <div class="errorlist">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        <div style="
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        ">
+
+            <button type="submit" class="submit-button">
+                Save Changes
+            </button>
+
+            <a href="{% url 'profiles:profile' %}">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

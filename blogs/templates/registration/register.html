@@ -1,0 +1,24 @@
+﻿{% extends 'blogs/base.html' %}
+
+{% block title %}Register | My Django Blog{% endblock %}
+
+{% block content %}
+<div class="post">
+    <h2>Create an Account</h2>
+    <p>Register to start publishing your own blog posts.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+
+        <button type="submit" class="submit-button">
+            Register
+        </button>
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="{% url 'login' %}">Log in</a>
+    </p>
+</div>
+{% endblock %}

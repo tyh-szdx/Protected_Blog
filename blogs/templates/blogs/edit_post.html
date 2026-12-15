@@ -1,0 +1,36 @@
+
+{% extends 'blogs/base.html' %}
+
+{% block title %}Edit Post | My Django Blog{% endblock %}
+
+{% block content %}
+
+<div class="post">
+
+    <h2>Edit Blog Post</h2>
+
+    <p class="date">
+        Editing: {{ post.title }}
+    </p>
+
+    <form action="{% url 'blogs:edit_post' post.id %}" method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_div }}
+
+        <button type="submit" class="submit-button">
+            Save Changes
+        </button>
+
+    </form>
+
+    <p>
+        <a href="{% url 'blogs:post_detail' post.id %}">
+            Cancel and return to post
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,407 @@
+
+{% extends 'blogs/base.html' %}
+
+{% block title %}Notifications | My Django Blog{% endblock %}
+
+{% block content %}
+
+<style>
+.notification-container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.notification-header h2 {
+    color: #2d3e55;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.notification-subtitle {
+    color: #8995a3;
+}
+
+.notification-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.notification-btn {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.mark-all-btn {
+    background: #2d3e55;
+    color: white;
+}
+
+.mark-all-btn:hover {
+    background: #405773;
+    color: white;
+}
+
+.notification-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 25px;
+    margin-bottom: 14px;
+    background: white;
+    border: 1px solid #e8edf2;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(30,50,75,.03);
+    transition: .2s;
+}
+
+.notification-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(30,50,75,.07);
+}
+
+.notification-card.unread {
+    background: #f5f8fc;
+    border-left: 4px solid #526d8c;
+}
+
+.notification-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e8edf2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-message {
+    color: #2d3e55;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.notification-message strong {
+    font-weight: 700;
+}
+
+.notification-time {
+    color: #8995a3;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.notification-status {
+    color: #526d8c;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.notification-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.notification-controls form {
+    margin: 0;
+}
+
+.control-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #526d8c;
+    padding: 5px;
+}
+
+.control-btn:hover {
+    color: #2d3e55;
+    text-decoration: underline;
+}
+
+.delete-btn {
+    color: #c0392b;
+}
+
+.empty-notifications {
+    background: white;
+    border: 1px solid #e8edf2;
+    border-radius: 16px;
+    padding: 65px 25px;
+    text-align: center;
+    color: #8995a3;
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.empty-notifications h3 {
+    color: #2d3e55;
+    margin-bottom: 10px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 30px 0;
+}
+
+.pagination a,
+.pagination span {
+    padding: 10px 16px;
+    background: white;
+    border: 1px solid #e1e7ed;
+    border-radius: 8px;
+    color: #2d3e55;
+    text-decoration: none;
+}
+
+.pagination .current {
+    background: #2d3e55;
+    color: white;
+}
+
+@media(max-width: 600px) {
+    .notification-card {
+        padding: 17px;
+        gap: 12px;
+    }
+
+    .notification-icon {
+        width: 43px;
+        height: 43px;
+        font-size: 19px;
+    }
+
+    .notification-header h2 {
+        font-size: 25px;
+    }
+
+    .notification-controls {
+        gap: 5px;
+    }
+}
+</style>
+
+<div class="notification-container">
+
+    <div class="notification-header">
+
+        <div>
+            <h2>Notifications</h2>
+
+            <p class="notification-subtitle">
+                You have {{ unread_count }} unread notifications
+                out of {{ total_count }} total.
+            </p>
+        </div>
+
+        <div class="notification-actions">
+
+            {% if unread_count > 0 %}
+
+                <form method="POST"
+                      action="{% url 'notifications:mark_all_read' %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="notification-btn mark-all-btn">
+                        Mark All as Read
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% for notification in notifications %}
+
+        <div class="notification-card
+            {% if not notification.is_read %}unread{% endif %}">
+
+            <div class="notification-icon">
+
+                {% if notification.notification_type == 'follow' %}
+                    👤
+                {% elif notification.notification_type == 'post_like' %}
+                    ❤️
+                {% elif notification.notification_type == 'comment' %}
+                    💬
+                {% elif notification.notification_type == 'reply' %}
+                    ↩️
+                {% elif notification.notification_type == 'comment_like' %}
+                    💗
+                {% else %}
+                    🔔
+                {% endif %}
+
+            </div>
+
+            <div class="notification-content">
+
+                <div class="notification-message">
+
+                    <strong>
+                        {% if notification.actor %}
+                            {{ notification.actor.username }}
+                        {% else %}
+                            Deleted user
+                        {% endif %}
+                    </strong>
+
+                    {% if notification.notification_type == 'follow' %}
+                        started following you.
+
+                    {% elif notification.notification_type == 'post_like' %}
+                        liked your post.
+
+                    {% elif notification.notification_type == 'comment' %}
+                        commented on your post.
+
+                    {% elif notification.notification_type == 'reply' %}
+                        replied to your comment.
+
+                    {% elif notification.notification_type == 'comment_like' %}
+                        liked your comment.
+
+                    {% endif %}
+
+                </div>
+
+                <div class="notification-time">
+                    {{ notification.created_at|date:"Y-m-d H:i" }}
+                </div>
+
+                <div class="notification-status">
+                    {% if notification.is_read %}
+                        Read
+                    {% else %}
+                        Unread
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="notification-controls">
+
+                <form method="POST"
+                      action="{% url 'notifications:mark_read' notification.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="control-btn">
+                        {% if notification.is_read %}
+                            View
+                        {% else %}
+                            Open
+                        {% endif %}
+                    </button>
+
+                </form>
+
+                <form method="POST"
+                      action="{% url 'notifications:delete' notification.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="control-btn delete-btn">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-notifications">
+
+            <div class="empty-icon">🔔</div>
+
+            <h3>No Notifications Yet</h3>
+
+            <p>
+                When someone follows you or interacts with your posts,
+                notifications will appear here.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+    {% if page_obj.has_other_pages %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?page=1">First</a>
+
+                <a href="?page={{ page_obj.previous_page_number }}">
+                    Previous
+                </a>
+
+            {% endif %}
+
+            <span class="current">
+                Page {{ page_obj.number }} of
+                {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a href="?page={{ page_obj.next_page_number }}">
+                    Next
+                </a>
+
+                <a href="?page={{ page_obj.paginator.num_pages }}">
+                    Last
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

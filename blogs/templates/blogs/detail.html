@@ -1,0 +1,723 @@
+
+{% extends 'blogs/base.html' %}
+
+{% block title %}{{ post.title }} | My Django Blog{% endblock %}
+
+{% block content %}
+
+<style>
+.detail-wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: #718096;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.detail-card,
+.comment-section {
+    background: #fff;
+    padding: 36px;
+    border-radius: 18px;
+    border: 1px solid #e8edf2;
+    box-shadow: 0 8px 25px rgba(30,50,75,.05);
+}
+
+.detail-title {
+    color: #2d3e55;
+    font-size: 30px;
+    line-height: 1.4;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 30px;
+    color: #8995a3;
+    font-size: 15px;
+}
+
+.detail-content {
+    color: #394657;
+    font-size: 17px;
+    line-height: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 120px;
+    margin-bottom: 35px;
+}
+
+.like-section {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 22px 0;
+    margin-bottom: 24px;
+    border-top: 1px solid #edf0f3;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.like-form {
+    margin: 0;
+}
+
+.like-btn {
+    padding: 11px 23px;
+    border: 1px solid #e5e7eb;
+    border-radius: 30px;
+    background: white;
+    color: #526174;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.like-btn.liked {
+    background: #fff1f2;
+    border-color: #f4b8c0;
+    color: #e05265;
+}
+
+.like-count {
+    color: #8995a3;
+    font-size: 14px;
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.detail-btn {
+    display: inline-block;
+    padding: 11px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.edit-btn {
+    background: #2d3e55;
+    color: white;
+}
+
+.delete-btn {
+    background: #fff1f0;
+    color: #c0392b;
+}
+
+/* Comments */
+
+.comment-section {
+    margin-top: 28px;
+}
+
+.comment-heading {
+    color: #2d3e55;
+    font-size: 25px;
+    margin-bottom: 25px;
+}
+
+.comment-count {
+    color: #8995a3;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.comment-form {
+    margin-bottom: 35px;
+}
+
+.comment-form textarea,
+.reply-form textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dce2e9;
+    border-radius: 10px;
+    resize: vertical;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.comment-form textarea {
+    min-height: 120px;
+}
+
+.comment-submit,
+.reply-submit {
+    margin-top: 12px;
+    padding: 11px 23px;
+    border: none;
+    border-radius: 8px;
+    background: #2d3e55;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.comment-card {
+    padding: 23px 0;
+    border-top: 1px solid #edf0f3;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.comment-author {
+    color: #2d3e55;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.comment-date {
+    color: #8995a3;
+    font-size: 13px;
+}
+
+.comment-content {
+    margin-top: 12px;
+    color: #536171;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 13px;
+}
+
+.reply-toggle,
+.comment-delete {
+    border: none;
+    padding: 0;
+    background: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reply-toggle {
+    color: #526d8c;
+}
+
+.comment-delete {
+    color: #c0392b;
+}
+
+/* Comment Like */
+
+.comment-like-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.comment-like-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1px solid #e8edf2;
+    border-radius: 20px;
+    background: white;
+    color: #718096;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.comment-like-btn:hover {
+    background: #fff1f2;
+    border-color: #f4b8c0;
+    color: #e05265;
+}
+
+.comment-like-btn.liked {
+    background: #fff1f2;
+    border-color: #f4b8c0;
+    color: #e05265;
+    font-weight: 700;
+}
+
+.comment-like-count {
+    font-size: 13px;
+}
+
+/* Replies */
+
+.reply-list {
+    margin-top: 22px;
+    margin-left: 25px;
+    padding-left: 20px;
+    border-left: 3px solid #e8edf2;
+}
+
+.reply-card {
+    padding: 15px 0;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.reply-card:last-child {
+    border-bottom: none;
+}
+
+.reply-form {
+    display: none;
+    margin-top: 18px;
+    padding: 18px;
+    background: #f7f8fa;
+    border-radius: 12px;
+}
+
+.reply-form.active {
+    display: block;
+}
+
+.reply-form textarea {
+    min-height: 85px;
+    background: white;
+}
+
+.reply-target {
+    margin-bottom: 10px;
+    color: #718096;
+    font-size: 13px;
+}
+
+.empty-comments {
+    padding: 35px 20px;
+    text-align: center;
+    color: #8995a3;
+    background: #f7f8fa;
+    border-radius: 10px;
+}
+
+.reply-error {
+    padding: 12px;
+    margin-bottom: 15px;
+    background: #fff1f0;
+    color: #c0392b;
+    border-radius: 8px;
+}
+
+@media(max-width:600px) {
+    .detail-card,
+    .comment-section {
+        padding: 22px;
+    }
+
+    .detail-title {
+        font-size: 24px;
+    }
+
+    .reply-list {
+        margin-left: 8px;
+        padding-left: 13px;
+    }
+}
+</style>
+
+<div class="detail-wrapper">
+
+    <a href="{% url 'blogs:index' %}" class="back-link">
+        &larr; Back to Home
+    </a>
+
+    <!-- Blog Post -->
+
+    <article class="detail-card">
+
+        <h1 class="detail-title">
+            {{ post.title }}
+        </h1>
+
+        <div class="detail-meta">
+
+            <span>
+                Published:
+                {{ post.date_added|date:"Y-m-d H:i" }}
+            </span>
+
+            {% if post.owner %}
+                <span>
+                    Author: {{ post.owner.username }}
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div class="detail-content">{{ post.text }}</div>
+
+        <!-- Article Like -->
+
+        <div class="like-section">
+
+            {% if user.is_authenticated %}
+
+                <form method="post"
+                      action="{% url 'blogs:toggle_like' post.id %}"
+                      class="like-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="like-btn {% if user_has_liked %}liked{% endif %}">
+
+                        {% if user_has_liked %}
+                            ❤️ Liked
+                        {% else %}
+                            ♡ Like
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <span>
+                    <a href="{% url 'login' %}?next={{ request.path }}">
+                        Log in
+                    </a>
+                    to like this post.
+                </span>
+
+            {% endif %}
+
+            <span class="like-count">
+                ❤️ {{ likes_count }} likes
+            </span>
+
+        </div>
+
+        {% if user.is_authenticated and post.owner == user %}
+
+            <div class="detail-actions">
+
+                <a href="{% url 'blogs:edit_post' post.id %}"
+                   class="detail-btn edit-btn">
+                    Edit this post
+                </a>
+
+                <a href="{% url 'blogs:delete_post' post.id %}"
+                   class="detail-btn delete-btn">
+                    Delete this post
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+    <!-- Comments -->
+
+    <section class="comment-section">
+
+        <h2 class="comment-heading">
+            Comments
+            <span class="comment-count">
+                ({{ post.comments.count }})
+            </span>
+        </h2>
+
+        {% if reply_error %}
+            <div class="reply-error">
+                {{ reply_error }}
+            </div>
+        {% endif %}
+
+        <!-- Add Comment -->
+
+        {% if user.is_authenticated %}
+
+            <form method="post"
+                  action="{% url 'blogs:add_comment' post.id %}"
+                  class="comment-form">
+
+                {% csrf_token %}
+
+                <label for="{{ comment_form.content.id_for_label }}">
+                    Write a comment
+                </label>
+
+                {{ comment_form.content }}
+
+                {% if comment_form.content.errors %}
+                    <div class="reply-error">
+                        {{ comment_form.content.errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="comment-submit">
+                    Post Comment
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p>
+                <a href="{% url 'login' %}?next={{ request.path }}">
+                    Log in
+                </a>
+                to join the discussion.
+            </p>
+
+        {% endif %}
+
+        <!-- Comment List -->
+
+        {% for comment in comments %}
+
+            <div class="comment-card" id="comment-{{ comment.id }}">
+
+                <div class="comment-header">
+
+                    <span class="comment-author">
+                        {{ comment.author.username }}
+                    </span>
+
+                    <span class="comment-date">
+                        {{ comment.date_added|date:"Y-m-d H:i" }}
+                    </span>
+
+                </div>
+
+                <div class="comment-content">
+                    {{ comment.content }}
+                </div>
+
+                <div class="comment-actions">
+
+                    <!-- Comment Like -->
+
+                    {% if user.is_authenticated %}
+
+                        <form method="post"
+                              action="{% url 'blogs:toggle_comment_like' comment.id %}"
+                              class="comment-like-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="comment-like-btn {% if comment.id in liked_comment_ids %}liked{% endif %}">
+
+                                {% if comment.id in liked_comment_ids %}
+                                    ♥ Liked
+                                {% else %}
+                                    ♡ Like
+                                {% endif %}
+
+                                <span class="comment-like-count">
+                                    {{ comment.likes.count }}
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                        <button type="button"
+                                class="reply-toggle"
+                                onclick="toggleReplyForm('{{ comment.id }}')">
+                            Reply
+                        </button>
+
+                    {% else %}
+
+                        <span class="comment-like-count">
+                            ♥ {{ comment.likes.count }} Likes
+                        </span>
+
+                    {% endif %}
+
+                    {% if user.is_authenticated and comment.author == user %}
+
+                        <form method="post"
+                              action="{% url 'blogs:delete_comment' comment.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="comment-delete">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Reply Form -->
+
+                {% if user.is_authenticated %}
+
+                    <form method="post"
+                          action="{% url 'blogs:add_reply' post.id comment.id %}"
+                          class="reply-form"
+                          id="reply-form-{{ comment.id }}">
+
+                        {% csrf_token %}
+
+                        <div class="reply-target">
+                            Reply to {{ comment.author.username }}
+                        </div>
+
+                        <textarea name="content"
+                                  maxlength="2000"
+                                  required
+                                  placeholder="Write your reply..."></textarea>
+
+                        <button type="submit" class="reply-submit">
+                            Send Reply
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+                <!-- Replies -->
+
+                {% if comment.replies.all %}
+
+                    <div class="reply-list">
+
+                        {% for reply in comment.replies.all %}
+
+                            <div class="reply-card"
+                                 id="comment-{{ reply.id }}">
+
+                                <div class="comment-header">
+
+                                    <span class="comment-author">
+                                        {{ reply.author.username }}
+                                    </span>
+
+                                    <span class="comment-date">
+                                        {{ reply.date_added|date:"Y-m-d H:i" }}
+                                    </span>
+
+                                </div>
+
+                                <div class="comment-content">
+                                    {{ reply.content }}
+                                </div>
+
+                                <div class="comment-actions">
+
+                                    {% if user.is_authenticated %}
+
+                                        <form method="post"
+                                              action="{% url 'blogs:toggle_comment_like' reply.id %}"
+                                              class="comment-like-form">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="comment-like-btn {% if reply.id in liked_comment_ids %}liked{% endif %}">
+
+                                                {% if reply.id in liked_comment_ids %}
+                                                    ♥ Liked
+                                                {% else %}
+                                                    ♡ Like
+                                                {% endif %}
+
+                                                <span class="comment-like-count">
+                                                    {{ reply.likes.count }}
+                                                </span>
+
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="comment-like-count">
+                                            ♥ {{ reply.likes.count }} Likes
+                                        </span>
+
+                                    {% endif %}
+
+                                    {% if user.is_authenticated and reply.author == user %}
+
+                                        <form method="post"
+                                              action="{% url 'blogs:delete_comment' reply.id %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="comment-delete">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-comments">
+                No comments yet. Be the first to comment!
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script>
+function toggleReplyForm(commentId) {
+
+    const form = document.getElementById(
+        'reply-form-' + commentId
+    );
+
+    if (!form) {
+        return;
+    }
+
+    form.classList.toggle('active');
+
+    if (form.classList.contains('active')) {
+        const textarea = form.querySelector('textarea');
+
+        if (textarea) {
+            textarea.focus();
+        }
+    }
+}
+</script>
+
+{% endblock %}
