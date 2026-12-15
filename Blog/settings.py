@@ -1,8 +1,8 @@
-
 import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -10,12 +10,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Security
 # ==================================================
 
+DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
     "django-insecure-local-development-only-change-this"
 )
 
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+if not DEBUG and SECRET_KEY == "django-insecure-local-development-only-change-this":
+    raise ImproperlyConfigured(
+        "Production mode requires a unique SECRET_KEY environment variable."
+    )
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -26,26 +31,19 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-RENDER_EXTERNAL_HOSTNAME = os.environ.get(
-    "RENDER_EXTERNAL_HOSTNAME"
-)
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
-    for origin in os.environ.get(
-        "CSRF_TRUSTED_ORIGINS",
-        ""
-    ).split(",")
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
 
 if RENDER_EXTERNAL_HOSTNAME:
-    CSRF_TRUSTED_ORIGINS.append(
-        f"https://{RENDER_EXTERNAL_HOSTNAME}"
-    )
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
 
 # ==================================================
 # Applications
@@ -139,11 +137,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # ==================================================
 
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
 # ==================================================
@@ -151,7 +146,6 @@ USE_TZ = True
 # ==================================================
 
 STATIC_URL = '/static/'
-
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STORAGES = {
@@ -168,45 +162,33 @@ STORAGES = {
 # ==================================================
 
 MEDIA_URL = '/media/'
-
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # ==================================================
 # Email
 # ==================================================
 
-EMAIL_BACKEND = (
-    'django.core.mail.backends.console.EmailBackend'
-)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # ==================================================
 # Authentication
 # ==================================================
 
 LOGIN_URL = '/accounts/login/'
-
 LOGIN_REDIRECT_URL = '/'
-
 LOGOUT_REDIRECT_URL = '/'
 
 # ==================================================
 # Production security
 # ==================================================
 
-SECURE_PROXY_SSL_HEADER = (
-    'HTTP_X_FORWARDED_PROTO',
-    'https'
-)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
-
     SESSION_COOKIE_SECURE = True
-
     CSRF_COOKIE_SECURE = True
-
     SECURE_CONTENT_TYPE_NOSNIFF = True
-
     X_FRAME_OPTIONS = 'DENY'
 
 # ==================================================
