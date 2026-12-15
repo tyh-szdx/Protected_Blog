@@ -2,33 +2,54 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-# ============================================================
+# ==================================================
 # Security
-# ============================================================
+# ==================================================
 
 SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-local-development-only-change-this'
+    "SECRET_KEY",
+    "django-insecure-local-development-only-change-this"
 )
 
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
+DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
-        'DJANGO_ALLOWED_HOSTS',
-        'localhost,127.0.0.1,testserver'
-    ).split(',')
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,testserver"
+    ).split(",")
     if host.strip()
 ]
 
+RENDER_EXTERNAL_HOSTNAME = os.environ.get(
+    "RENDER_EXTERNAL_HOSTNAME"
+)
 
-# ============================================================
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        ""
+    ).split(",")
+    if origin.strip()
+]
+
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(
+        f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    )
+
+# ==================================================
 # Applications
-# ============================================================
+# ==================================================
 
 INSTALLED_APPS = [
     'blogs',
@@ -44,13 +65,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 ]
 
-
-# ============================================================
+# ==================================================
 # Middleware
-# ============================================================
+# ==================================================
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -59,13 +80,11 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-
 ROOT_URLCONF = 'Blog.urls'
 
-
-# ============================================================
+# ==================================================
 # Templates
-# ============================================================
+# ==================================================
 
 TEMPLATES = [
     {
@@ -82,25 +101,23 @@ TEMPLATES = [
     },
 ]
 
-
 WSGI_APPLICATION = 'Blog.wsgi.application'
 
-
-# ============================================================
+# ==================================================
 # Database
-# ============================================================
+# ==================================================
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        ssl_require=not DEBUG,
+    )
 }
 
-
-# ============================================================
+# ==================================================
 # Password validation
-# ============================================================
+# ==================================================
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -117,10 +134,9 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
-# ============================================================
+# ==================================================
 # Internationalization
-# ============================================================
+# ==================================================
 
 LANGUAGE_CODE = 'en-us'
 
@@ -130,35 +146,42 @@ USE_I18N = True
 
 USE_TZ = True
 
-
-# ============================================================
+# ==================================================
 # Static files
-# ============================================================
+# ==================================================
 
 STATIC_URL = '/static/'
 
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# ============================================================
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
+
+# ==================================================
 # Uploaded media files
-# ============================================================
+# ==================================================
 
 MEDIA_URL = '/media/'
 
 MEDIA_ROOT = BASE_DIR / 'media'
 
-
-# ============================================================
+# ==================================================
 # Email
-# ============================================================
+# ==================================================
 
 EMAIL_BACKEND = (
     'django.core.mail.backends.console.EmailBackend'
 )
 
-
-# ============================================================
+# ==================================================
 # Authentication
-# ============================================================
+# ==================================================
 
 LOGIN_URL = '/accounts/login/'
 
@@ -166,9 +189,28 @@ LOGIN_REDIRECT_URL = '/'
 
 LOGOUT_REDIRECT_URL = '/'
 
+# ==================================================
+# Production security
+# ==================================================
 
-# ============================================================
+SECURE_PROXY_SSL_HEADER = (
+    'HTTP_X_FORWARDED_PROTO',
+    'https'
+)
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+
+    SESSION_COOKIE_SECURE = True
+
+    CSRF_COOKIE_SECURE = True
+
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    X_FRAME_OPTIONS = 'DENY'
+
+# ==================================================
 # Default primary key
-# ============================================================
+# ==================================================
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
