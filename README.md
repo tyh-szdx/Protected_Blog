@@ -72,14 +72,12 @@ Protected Blog 是一个基于 Python Django 框架开发的博客管理与社�
 
 | 技术 | 用途 |
 |---|---|
-| Python | 后端开发语言 |
+| Python 3.14 | 后端开发语言 |
 | Django 6.1.4 | Web 开发框架 |
-| SQLite | 数据库 |
-| HTML | 页面结构 |
-| CSS | 页面样式 |
-| JavaScript | 前端交互 |
+| SQLite | 本地开发数据库 |
+| HTML、CSS、JavaScript | 页面结构、样式与交互 |
 | Pillow | 图片处理 |
-| Git | 版本管理 |
+| Git、GitHub | 版本管理与代码托管 |
 
 ## 4. 项目目录结构
 
@@ -107,6 +105,7 @@ Blog/
 │   └── urls.py
 ├── follows/
 │   ├── migrations/
+│   ├── templates/
 │   ├── models.py
 │   ├── views.py
 │   ├── urls.py
@@ -118,25 +117,26 @@ Blog/
 │   ├── models.py
 │   ├── views.py
 │   └── urls.py
-├── media/
 ├── manage.py
 ├── requirements.txt
-├── .gitignore
-└── db.sqlite3
+└── .gitignore
 ```
+
+说明：`.venv/`、`db.sqlite3`、`media/` 和 `staticfiles/` 属于本地环境或运行时生成内容，已通过 `.gitignore` 排除，不作为源代码提交。运行项目时，Django 会在本地创建数据库及所需媒体目录。
 
 ## 5. 环境要求
 
 - Windows 10/11
 - Python 3.14
-- Django 6.1.4
 - pip
+
+项目依赖以 `requirements.txt` 为准。除 Django、Pillow 等本地开发所需依赖外，文件中还保留了 Gunicorn、WhiteNoise、dj-database-url 和 psycopg 等可选部署相关依赖；本课程项目在本地运行时不需要配置云服务器或 PostgreSQL。
 
 ## 6. 安装与运行
 
 ### 6.1 获取项目
 
-下载项目源代码并进入项目根目录。
+在 GitHub 仓库下载项目源代码，解压后进入项目根目录。
 
 ### 6.2 创建虚拟环境
 
@@ -156,7 +156,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe manage.py migrate
 ```
 
-### 6.5 创建管理员账户
+### 6.5 创建管理员账户（可选）
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py createsuperuser
@@ -195,7 +195,7 @@ http://127.0.0.1:8000/admin/
 ### 7.3 自动化测试
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test -v 2
+.\.venv\Scripts\python.exe manage.py test
 ```
 
 ### 7.4 手动功能测试
@@ -219,10 +219,10 @@ http://127.0.0.1:8000/admin/
 
 通知数据按照接收用户进行隔离，用户只能管理属于自己的通知。
 
+项目设置中的默认密钥仅用于本地开发。若将项目用于正式生产环境，应通过环境变量设置独立的 `SECRET_KEY`，并关闭 `DEBUG`；不要将真实密钥提交到代码仓库。
+
 ## 9. 项目说明
 
-本项目为 Django 博客系统课程项目。
+本项目为 Django 博客系统课程项目，主要用于展示 Django Web 开发、数据库模型设计、用户认证、权限控制、模板渲染以及多应用协作等技术的综合应用。
 
-项目主要用于展示 Django Web 开发、数据库模型设计、用户认证、权限控制、模板渲染以及多应用协作等技术的综合应用。
-
-项目运行时请使用虚拟环境，并确保数据库迁移已经完成。
+本项目按本地开发方式运行，完成依赖安装和数据库迁移后即可启动。
