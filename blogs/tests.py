@@ -103,6 +103,26 @@ class BlogPostTests(BlogTestBase):
         )
 
         self.assertEqual(response.status_code, 404)
+    def test_other_user_cannot_edit_post_via_post(self):
+        self.client.force_login(self.other_user)
+
+        original_title = self.post.title
+        original_text = self.post.text
+
+        response = self.client.post(
+            reverse('blogs:edit_post', args=[self.post.id]),
+            {
+                'title': 'Unauthorized Modified Title',
+                'text': 'Unauthorized Modified Content.'
+            }
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        self.post.refresh_from_db()
+
+        self.assertEqual(self.post.title, original_title)
+        self.assertEqual(self.post.text, original_text)
 
     def test_other_user_cannot_delete_post(self):
         self.client.force_login(self.other_user)
