@@ -10,12 +10,11 @@ class BlogPost(models.Model):
     text = models.TextField()
     date_added = models.DateTimeField(auto_now_add=True)
 
+    # Every blog post must belong to a specific user.
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='blog_posts',
-        null=True,
-        blank=True,
     )
 
     def __str__(self):
